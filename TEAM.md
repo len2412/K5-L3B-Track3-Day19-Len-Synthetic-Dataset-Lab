@@ -8,8 +8,8 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 - Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
 - Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Nơi nộp (repo, notebook hoặc thư mục): repo hiện tại, xem [README](README.md).
+- Task nhóm chọn: Trích xuất và tính tiền hóa đơn điện nước giả lập, chấm tự động và lọc dữ liệu.
 
 ## Thành viên
 

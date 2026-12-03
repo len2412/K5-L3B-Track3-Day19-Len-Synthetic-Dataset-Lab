@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "model": "gemma3:4b-it-qat",
+    "model_digest": "d01ad0579247579135cd4d4b156cab36613d1936ccfd9b81e4be6f4ef05416fe",
+    "ollama_version": "0.23.0",
+    "start_seed": 0,
+    "tasks": 12,
+    "attempts_per_task": 2,
+    "temperature": 0.4,
+    "max_tokens": 256,
+    "response_format": "json"
+  },
+  "generated": 24,
+  "passed": 14,
+  "failed": 10,
+  "kept": 14,
+  "pass_rate": 0.5833333333333334,
+  "by_layout": {
+    "ordered": {
+      "passed": 4,
+      "failed": 4
+    },
+    "shuffled": {
+      "passed": 4,
+      "failed": 4
+    },
+    "previous_period": {
+      "passed": 6,
+      "failed": 2
+    }
+  }
+}

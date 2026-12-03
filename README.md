@@ -1,36 +1,35 @@
-# LAB 19 · Dataset từ environment của bạn
+# Lab 19 · Dataset hóa đơn điện nước giả lập
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Model đọc một hóa đơn tiếng Việt và trả về JSON gồm loại hóa đơn, chỉ số đầu kỳ, chỉ số cuối kỳ, lượng tiêu thụ, đơn giá và tổng tiền. Task luyện phân biệt số liệu kỳ hiện tại với kỳ trước, đồng thời kiểm tra phép tính từ các số đọc được.
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+## Environment và verifier
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+`reset(seed)` tạo hóa đơn và đáp án chuẩn từ cùng dữ liệu. Model nhận nội dung hóa đơn cùng yêu cầu định dạng. `step(response)` chấm một lần nộp và trả `PASS` hoặc `FAIL` kèm lý do. Verifier kiểm cấu trúc JSON, kiểu dữ liệu, giá trị gốc trên hóa đơn và hai phép tính `lượng tiêu thụ = chỉ số cuối − chỉ số đầu` và `tổng tiền = lượng tiêu thụ × đơn giá`. [Environment](invoice_lab.py)
 
-## Hai phần
+**Ca thử lừa.** Hóa đơn có chỉ số `1250` và `1274`. Khi đổi thành `1251` và `1275`, kết quả vẫn là `24 kWh` và `48.000 đ`. Unit test xác nhận verifier trả `FAIL` cho cả hai chỉ số sai vì nó đối chiếu với hóa đơn. Đáp án đúng trả `PASS`. [Unit tests](test_invoice_lab.py)
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## Dataset và kết quả
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+Lần chạy chính dùng `gemma3:4b-it-qat` qua Ollama, với 12 hóa đơn (seed 0–11), mỗi hóa đơn chạy hai lượt. Trong **24 lượt**, **14 PASS và được giữ**, **10 FAIL**. Tỉ lệ PASS là **58,3%**. Chẳng hạn, ở seed 4 model trả `5.580 đ` thay vì `55.800 đ`.
 
-### Vì sao chọn độ khó ở giữa
+Mỗi dòng lưu mã seed, số lần thử, nội dung hóa đơn, phản hồi gốc của model, kết quả chấm và lý do. Giữ mọi lượt `PASS` theo từng lần thử. File `rejected.jsonl` lưu mọi lượt `FAIL` để xem lỗi. [Mẫu giữ lại](data/accepted.jsonl) · [Mẫu bị loại](data/rejected.jsonl) · [Số liệu và cấu hình](data/summary.json)
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+## Chạy lại
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+Dùng Python 3.10 trở lên. Hai lệnh đầu chạy offline bằng thư viện chuẩn. Lệnh `audit` dựng lại hóa đơn từ seed, chấm lại mọi phản hồi đã lưu và đối chiếu số liệu.
 
-## Nộp ba thứ, kể cả những gì không chạy
+```text
+python -m unittest -v
+python run_lab.py audit data
+```
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+Để sinh lượt mới, mở Ollama trên máy rồi chạy hai lệnh dưới đây. Phản hồi mới có thể thay đổi giữa các lần chạy hoặc trên máy khác.
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+```text
+ollama pull gemma3:4b-it-qat
+python run_lab.py generate --out data_replay --model gemma3:4b-it-qat --tasks 12 --attempts 2 --start-seed 0 --temperature 0.4
+```
 
-## Guide tương tác
+**Giới hạn.** Hóa đơn là văn bản giả lập, dùng một đơn giá, không có VAT, phụ phí, giá bậc thang hay OCR. Kết quả chỉ phản ánh mẫu nhỏ và một model. Hai lượt của mỗi hóa đơn có cùng kết quả chấm nên dữ liệu chưa có cặp PASS/FAIL cho cùng một hóa đơn. Nhóm sử dụng Codex để hỗ trợ viết code, unit test và tài liệu.
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
-
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+[Thông tin nhóm](TEAM.md) · [Rubric](RUBRIC.md) · [Guide của lab](guide/index.html)
